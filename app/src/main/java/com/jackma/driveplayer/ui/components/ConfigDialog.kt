@@ -37,7 +37,17 @@ fun OAuthConfigDialog(
 ) {
     var clientId by remember(initialConfig) { mutableStateOf(initialConfig.clientId) }
     var clientSecret by remember(initialConfig) { mutableStateOf(initialConfig.clientSecret.orEmpty()) }
-    var redirectMode by remember(initialConfig) { mutableStateOf(initialConfig.redirectMode) }
+    var redirectMode by remember(initialConfig) {
+        val defaultMode = if (
+            initialConfig.clientId.isBlank() &&
+            BuildConfig.DEFAULT_OAUTH_CLIENT_ID.isBlank()
+        ) {
+            RedirectMode.LOOPBACK
+        } else {
+            initialConfig.redirectMode
+        }
+        mutableStateOf(defaultMode)
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -51,7 +61,11 @@ fun OAuthConfigDialog(
                     .verticalScroll(rememberScrollState())
             ) {
                 Text(
-                    text = "请在 Google Cloud Console 启用 Google Drive API，并在「凭据」中创建 Android 类型 OAuth 2.0 客户端 ID（无需 Client Secret，回调使用反向 Client ID Scheme）。",
+                    text = if (redirectMode == RedirectMode.LOOPBACK) {
+                        "免重编译推荐：在 Google Cloud Console 启用 Google Drive API，创建「桌面应用 (Desktop app)」类型 OAuth 2.0 客户端，并粘贴生成的 Client ID 与 Client Secret（桌面应用换取与刷新令牌通常需要填写 Client Secret）。"
+                    } else {
+                        "自编译推荐：在 Google Cloud Console 启用 Google Drive API，创建「Android」类型 OAuth 2.0 客户端（无需 Client Secret，需将 Client ID 写入 local.properties 重新编译以注册反向 Scheme）。"
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -70,10 +84,26 @@ fun OAuthConfigDialog(
                 OutlinedTextField(
                     value = clientSecret,
                     onValueChange = { clientSecret = it },
-                    label = { Text("Client Secret（Android 客户端留空；桌面应用可选填）") },
+                    label = {
+                        Text(
+                            if (redirectMode == RedirectMode.LOOPBACK) {
+                                "Client Secret *（桌面应用客户端需填写）"
+                            } else {
+                                "Client Secret（Android 客户端留空即可）"
+                            }
+                        )
+                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                if (redirectMode == RedirectMode.LOOPBACK && clientId.isNotBlank() && clientSecret.isBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "提示：Google 桌面应用类型客户端在换取令牌时通常要求提供 Client Secret，留空可能报 invalid_client。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(

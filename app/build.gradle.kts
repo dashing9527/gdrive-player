@@ -14,14 +14,46 @@ val localProps = Properties().apply {
 }
 
 // Configure your own Android OAuth Client ID via local.properties (OAUTH_CLIENT_ID=...)
-// or Gradle property (-POAUTH_CLIENT_ID=...). See local.properties.example and README.md.
+// or Gradle property (-POAUTH_CLIENT_ID=...). Pass -PPUBLIC_RELEASE=true to force an empty
+// Client ID for public Release builds without touching local.properties.
 val defaultBuiltInClientId = ""
 
-val oauthClientId = (project.findProperty("OAUTH_CLIENT_ID") as String?)
-    ?.trim()
-    ?.takeIf { it.isNotEmpty() }
-    ?: localProps.getProperty("OAUTH_CLIENT_ID")?.trim()?.takeIf { it.isNotEmpty() }
-    ?: defaultBuiltInClientId
+val isPublicRelease = (project.findProperty("PUBLIC_RELEASE") as String?)
+    ?.equals("true", ignoreCase = true) == true
+
+val oauthClientId = when {
+    isPublicRelease -> ""
+    project.hasProperty("OAUTH_CLIENT_ID") ->
+        (project.findProperty("OAUTH_CLIENT_ID") as String?)?.trim().orEmpty()
+    else ->
+        localProps.getProperty("OAUTH_CLIENT_ID")?.trim()?.takeIf { it.isNotEmpty() }
+            ?: defaultBuiltInClientId
+}
+
+fun resolveSigningParam(name: String): String? =
+    (project.findProperty(name) as String?)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: System.getenv(name)?.trim()?.takeIf { it.isNotEmpty() }
+
+val releaseStoreFilePath = resolveSigningParam("RELEASE_STORE_FILE")
+val releaseStorePassword = resolveSigningParam("RELEASE_STORE_PASSWORD")
+val releaseKeyAlias = resolveSigningParam("RELEASE_KEY_ALIAS")
+val releaseKeyPassword = resolveSigningParam("RELEASE_KEY_PASSWORD")
+val anyReleaseSigningProvided = listOf(
+    releaseStoreFilePath,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword
+).any { !it.isNullOrEmpty() }
+val hasReleaseSigning = !releaseStoreFilePath.isNullOrEmpty() &&
+    !releaseStorePassword.isNullOrEmpty() &&
+    !releaseKeyAlias.isNullOrEmpty() &&
+    !releaseKeyPassword.isNullOrEmpty() &&
+    file(releaseStoreFilePath).exists()
+if (anyReleaseSigningProvided && !hasReleaseSigning) {
+    logger.warn(
+        "Incomplete or invalid RELEASE_STORE_* signing parameters (storeFile=$releaseStoreFilePath); release APK will be built unsigned."
+    )
+}
 
 val oauthRedirectScheme = if (oauthClientId.endsWith(".apps.googleusercontent.com")) {
     val prefix = oauthClientId.removeSuffix(".apps.googleusercontent.com")
@@ -50,8 +82,22 @@ android {
         buildConfigField("String", "OAUTH_REDIRECT_URI", "\"$oauthRedirectScheme:/oauth2redirect\"")
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFilePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

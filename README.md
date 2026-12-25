@@ -1,4 +1,6 @@
-# GDrive Player
+# GDrive Player · 个人谷歌云盘听书与影音播放器 (Google Drive Audiobook & Media Player)
+
+[简体中文](README.md) | [English](README.en.md)
 
 一款面向个人自用的开源 Android 原生 Google 云盘（Google Drive）媒体播放器。手机直连 Google 官方 API，不经过任何第三方中转服务器，仅申请只读权限（`drive.readonly`）。
 
@@ -18,25 +20,20 @@
 - **媒体播放与图片**：AndroidX Media3（ExoPlayer / UI / OkHttpDataSource / MediaSession）+ Coil Compose
 - **目标版本**：`minSdk = 26`（Android 8.0+），`targetSdk = 34`，`compileSdk = 34`
 
-## 安装包与安装方法
+## 快速上手：直接下载 Release APK 安装（免重编译）
 
-构建完成后，Debug APK 位于：
+不想配置 Android 开发环境？可直接从 GitHub Releases 下载已签名的公开 Release APK（不含任何预设 Client ID）：
 
-```text
-app/build/outputs/apk/debug/app-debug.apk
-```
+1. 下载最新的 `gdrive-player-v*.apk` 并安装到 Android 手机（Android 8.0+，首次安装需允许「安装未知来源应用」）。
+2. 在 [Google Cloud Console](https://console.cloud.google.com/) 启用 **Google Drive API** 并配置 OAuth 同意屏幕（添加 `drive.readonly` 范围，若为测试态请将自己的 Google 账号加入测试用户）。
+3. 进入 **凭据 → 创建凭据 → OAuth 客户端 ID**，应用类型选择 **桌面应用（Desktop app）**，创建后复制生成的 **Client ID** 与 **Client Secret**（Google 桌面应用客户端在换取/刷新令牌时需要提供 Client Secret）。
+4. 打开 App，在登录页点 **「配置 OAuth Client ID」**（公开包默认已选中 **本地回环 (LOOPBACK)** 模式），粘贴桌面应用的 **Client ID** 与 **Client Secret** 保存，即可直接点击登录使用，全程无需重新编译。
 
-### 安装方式
-
-- **方式一（ADB 安装）**：
-  ```bash
-  adb install -r app/build/outputs/apk/debug/app-debug.apk
-  ```
-- **方式二（手机直接安装）**：将 `app-debug.apk` 发送至手机，点击安装（首次需允许「安装未知来源应用」）。
+> 如果你希望使用 **Android 类型 OAuth 客户端（自定义 Scheme、无需 Client Secret）**，请按下方 [本地构建与测试方法](#本地构建与测试方法) 将自己的 Android Client ID 写入 `local.properties` 后自行编译。
 
 ## 本地构建与测试方法
 
-环境要求：JDK 17、Android SDK（Platform 34）、Gradle 8.14+。
+环境要求：JDK 17、Android SDK（Platform 34）、Gradle 8.14+（已内置 Gradle Wrapper）。
 
 ### 1. 配置 OAuth Client ID（推荐 `local.properties`）
 
@@ -60,7 +57,16 @@ OAUTH_CLIENT_ID=你的ClientID.apps.googleusercontent.com
 
 # 或通过命令行参数临时指定 Android OAuth Client ID（会自动同步 AndroidManifest 回调 scheme）
 ./gradlew assembleDebug -POAUTH_CLIENT_ID=你的ClientID.apps.googleusercontent.com
+
+# 构建不含任何内置 Client ID 的公开正式签名 Release APK（推荐通过环境变量传入签名参数，避免密码进入命令历史）
+RELEASE_STORE_FILE=/path/to/release.jks \
+RELEASE_STORE_PASSWORD=*** \
+RELEASE_KEY_ALIAS=*** \
+RELEASE_KEY_PASSWORD=*** \
+./gradlew assembleRelease -PPUBLIC_RELEASE=true
 ```
+
+构建完成后，Debug APK 位于 `app/build/outputs/apk/debug/app-debug.apk`（ADB 安装：`adb install -r app/build/outputs/apk/debug/app-debug.apk`），Release APK 位于 `app/build/outputs/apk/release/app-release.apk`。
 
 > 若未配置 `OAUTH_CLIENT_ID`，项目仍可正常编译并通过测试；但使用 **Android 自定义 Scheme** 登录时，必须通过 `local.properties` 或 `-POAUTH_CLIENT_ID` 重新编译以便 `AndroidManifest.xml` 注册对应的反向 Client ID Scheme。若不重新编译，可在登录页点「配置 OAuth Client ID」（或「我的 → OAuth Client ID 配置」）改用 **本地回环 (LOOPBACK)** 配合 Google「桌面应用」类型 Client ID 登录。
 
