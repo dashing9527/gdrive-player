@@ -1,0 +1,36 @@
+# Gradle & Kotlin
+.gradle/
+.kotlin/
+build/
+app/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration & secrets
+local.properties
+keystore.properties
+google-services.json
+*.pem
+*.p12
+*.key
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Android / Signing / Artifacts
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.jks
+*.keystore
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Logs
+*.log

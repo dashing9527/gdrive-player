@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle outer progress track ring (r = 32) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#2EFFFFFF" />
+
+    <!-- Studio Amber active progress arc (~265 deg from top clockwise) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,22 A32,32 0 1,1 22.1,51.2"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FFFF9A44"
+        android:strokeLineCap="round" />
+
+    <!-- Vinyl platter body (r = 26.5) -->
+    <path android:pathData="M54,27.5 A26.5,26.5 0 1,1 53.99,27.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54"
+                android:centerY="54"
+                android:gradientRadius="26.5"
+                android:type="radial">
+                <item
+                    android:color="#FF2B303B"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF171A21"
+                    android:offset="0.65" />
+                <item
+                    android:color="#FF0E1015"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Concentric vinyl grooves -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,31 A23,23 0 1,1 53.99,31 Z"
+        android:strokeWidth="0.7"
+        android:strokeColor="#24FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,34.5 A19.5,19.5 0 1,1 53.99,34.5 Z"
+        android:strokeWidth="0.7"
+        android:strokeColor="#1FFFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,38 A16,16 0 1,1 53.99,38 Z"
+        android:strokeWidth="0.7"
+        android:strokeColor="#1AFFFFFF" />
+
+    <!-- Subtle top-right & bottom-left specular sheen arcs -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M62,33.5 A22,22 0 0,1 74.5,46"
+        android:strokeWidth="2.4"
+        android:strokeColor="#1FFFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M46,74.5 A22,22 0 0,1 33.5,62"
+        android:strokeWidth="2.0"
+        android:strokeColor="#17FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Warm Studio Amber center record label (r = 13.5) -->
+    <path android:pathData="M54,40.5 A13.5,13.5 0 1,1 53.99,40.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="64"
+                android:endY="66"
+                android:startX="44"
+                android:startY="42"
+                android:type="linear">
+                <item
+                    android:color="#FFFFA552"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFD96B1B"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Crisp white Play triangle optically centered inside the amber label -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M50.5,47.8 C50.5,46.9 51.5,46.4 52.3,46.9 L61.2,52.8 C61.9,53.3 61.9,54.7 61.2,55.2 L52.3,61.1 C51.5,61.6 50.5,61.1 50.5,60.2 Z" />
+</vector>

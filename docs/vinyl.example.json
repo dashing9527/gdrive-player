@@ -1,0 +1,19 @@
+{
+  "_comment": "请将本文件重命名为 vinyl.json 并放到 Google 云盘的 DrivePlayer/vinyl.json（或根目录 vinyl.json）",
+  "第01章 初遇.mp3": [
+    "人物/主角.jpg",
+    "人物/女主.png"
+  ],
+  "第02章 决战": "人物/反派.webp",
+  "凡人修仙传*": [
+    "立绘/韩立.jpg",
+    "立绘/南宫婉.jpg",
+    "立绘/紫灵.png"
+  ],
+  "三体_": [
+    "1A2B3C4D5E6F7G8H9I0J_替换为图片FileID"
+  ],
+  "default": [
+    "封面/默认小说图.jpg"
+  ]
+}

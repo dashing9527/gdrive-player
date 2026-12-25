@@ -1,0 +1,7 @@
+# Copy this file to `local.properties` (which is gitignored) and fill in your values.
+# Android SDK location (usually managed automatically by Android Studio):
+# sdk.dir=/path/to/Android/Sdk
+
+# Your Google Cloud Android OAuth 2.0 Client ID (no Client Secret needed for Android PKCE):
+# See README.md for step-by-step Google Cloud Console setup.
+OAUTH_CLIENT_ID=YOUR_ANDROID_OAUTH_CLIENT_ID.apps.googleusercontent.com
